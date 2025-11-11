@@ -1,19 +1,27 @@
 package org.srsoft.lab1;
 
-import lombok.AllArgsConstructor;
+import jakarta.annotation.PostConstruct;
+import jakarta.annotation.PreDestroy;
 import lombok.Getter;
-import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
 
-import java.beans.PersistenceDelegate;
-
+@Component
 @Getter
 @Setter
 public class Person extends Entity {
-    private String name;
-    private int age;
-    private Guitar guitar;
 
+    @Value("${person.name:Default Name}")
+    private String name;
+
+    @Value("${person.age:18}")
+    private int age;
+
+    private final Guitar guitar;
+
+    @Autowired
     public Person(Guitar guitar) {
         this.guitar = guitar;
     }
@@ -21,5 +29,15 @@ public class Person extends Entity {
     public void playMusic() {
         System.out.println("Person " + name + " plays AC/DC");
         guitar.play();
+    }
+
+    @PostConstruct
+    public void init() {
+        System.out.println("Person is initialized with name " + name);
+    }
+
+    @PreDestroy
+    public void destroy() {
+        System.out.println("Person is terminated");
     }
 }
